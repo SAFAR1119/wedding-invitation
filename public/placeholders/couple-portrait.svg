@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc8a"/><stop offset="1" stop-color="#e9a30c"/></linearGradient></defs>
+  <rect width="300" height="360" fill="url(#g)"/>
+  <circle cx="150" cy="150" r="118" fill="#fff7e6" opacity=".35"/>
+  <path d="M40 360 Q50 220 110 210 Q150 205 160 260 L170 360Z" fill="#fff7e6"/>
+  <circle cx="108" cy="160" r="40" fill="#c98e63"/>
+  <path d="M68 156 Q70 112 108 112 Q146 112 148 156 Q136 132 108 132 Q80 132 68 156Z" fill="#2b1a14"/>
+  <path d="M290 360 Q284 220 204 214 Q160 214 150 270 L140 360Z" fill="#c8203a"/>
+  <path d="M290 360 L196 214 Q210 212 230 220 L300 330Z" fill="#d4a646"/>
+  <path d="M152 168 Q150 112 196 110 Q244 112 242 168 Q246 220 222 230 L172 230 Q150 220 152 168Z" fill="#8e0e1c"/>
+  <circle cx="196" cy="168" r="38" fill="#d9a07a"/>
+  <circle cx="196" cy="148" r="2.6" fill="#c8203a"/>
+  <path d="M96 176 Q108 186 120 176 M184 182 Q196 192 208 182" stroke="#8e0e1c" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <text x="150" y="342" text-anchor="middle" font-family="serif" font-size="15" fill="#5c0914" opacity=".7">Replace with couple photo</text>
+</svg>
