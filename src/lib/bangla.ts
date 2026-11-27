@@ -43,6 +43,17 @@ export function formatDate(isoOrDate: string, lang: Lang): string {
     : `${EN_WEEKDAYS[p.wd]}, ${p.day} ${EN_MONTHS[p.m]} ${p.y}`;
 }
 
+/** Separate pieces of a date for large decorative display. */
+export function dateParts(isoOrDate: string, lang: Lang) {
+  const p = parts(isoOrDate);
+  return {
+    day: num(p.day, lang),
+    month: (lang === "bn" ? BN_MONTHS : EN_MONTHS)[p.m],
+    weekday: (lang === "bn" ? BN_WEEKDAYS : EN_WEEKDAYS)[p.wd],
+    year: num(p.y, lang),
+  };
+}
+
 /** Bangladesh revised Bengali calendar (1 Boishakh = 14 April). */
 export function bongabdo(isoOrDate: string): string {
   const p = parts(isoOrDate);

@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import type { Bilingual, Lang } from "@/data/wedding";
+import { BellRing, CalendarPlus, Download, MessageCircle } from "lucide-react";
 import { num, toCalStamp } from "@/lib/bangla";
+import { Divider } from "./decor";
 import type { T } from "./i18n";
 import { downloadIcs } from "./ics";
 
@@ -88,10 +90,10 @@ export default function Closing({
   return (
     <section className="closing">
       {left?.done ? (
-        <p className="count-label deco">{t("started")}</p>
+        <p className="count-label script gold-text">{t("started")}</p>
       ) : (
         <>
-          <p className="count-label">{t("countdown")}</p>
+          <p className="count-label caps">{t("countdown")}</p>
           <div className="countdown">
             {units.map(([label, value]) => (
               <div key={label}>
@@ -104,7 +106,9 @@ export default function Closing({
       )}
 
       <details className="remind">
-        <summary>⏰ {t("remind")}</summary>
+        <summary>
+          <BellRing size={16} aria-hidden /> {t("remind")}
+        </summary>
         <label>
           {t("remindWhen")}
           <input
@@ -117,11 +121,11 @@ export default function Closing({
         </label>
         <div className="btn-row center">
           <button type="button" className="chip" disabled={!remindDate} onClick={saveReminder}>
-            ⬇ {t("remindSave")}
+            <Download size={15} aria-hidden /> {t("remindSave")}
           </button>
           {remindDate && (
             <a className="chip" href={gcalReminder} target="_blank" rel="noopener noreferrer">
-              📅 {t("gcal")}
+              <CalendarPlus size={15} aria-hidden /> {t("gcal")}
             </a>
           )}
         </div>
@@ -129,24 +133,27 @@ export default function Closing({
 
       {(contacts.groomSide || contacts.brideSide) && (
         <>
-          <p className="contact-label">{t("contact")}</p>
+          <p className="contact-label caps">{t("contact")}</p>
           <div className="btn-row center">
             {contacts.groomSide && (
               <a className="chip wa" href={wa(contacts.groomSide)} target="_blank" rel="noopener noreferrer">
-                💬 {t("groomSide")}
+                <MessageCircle size={15} aria-hidden /> {t("groomSide")}
               </a>
             )}
             {contacts.brideSide && (
               <a className="chip wa" href={wa(contacts.brideSide)} target="_blank" rel="noopener noreferrer">
-                💬 {t("brideSide")}
+                <MessageCircle size={15} aria-hidden /> {t("brideSide")}
               </a>
             )}
           </div>
         </>
       )}
 
-      <p className="closing-line deco">{t("closing")}</p>
-      <div className="closing-mono deco">{monogram}</div>
+      <Divider className="closing-divider" />
+      <p className="closing-line script gold-text">{t("closing")}</p>
+      <div className="closing-mono">
+        <span className="script">{monogram}</span>
+      </div>
       <p className="closing-foot">{footer}</p>
     </section>
   );
