@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Bilingual, Lang } from "@/data/wedding";
 import { BellRing, CalendarPlus, Download, MessageCircle } from "lucide-react";
 import { num, toCalStamp } from "@/lib/bangla";
-import { Divider } from "./decor";
+import { Divider, Kolka } from "./ornaments";
 import type { T } from "./i18n";
 import { downloadIcs } from "./ics";
 
@@ -90,7 +90,7 @@ export default function Closing({
   return (
     <section className="closing">
       {left?.done ? (
-        <p className="count-label script gold-text">{t("started")}</p>
+        <p className="count-label script">{t("started")}</p>
       ) : (
         <>
           <p className="count-label caps">{t("countdown")}</p>
@@ -150,8 +150,10 @@ export default function Closing({
       )}
 
       <Divider className="closing-divider" />
-      <p className="closing-line script gold-text">{t("closing")}</p>
+      <p className="closing-line script">{t("closing")}</p>
       <div className="closing-mono">
+        <Kolka className="k-l" />
+        <Kolka className="k-r" />
         <span className="script">{monogram}</span>
       </div>
       <p className="closing-foot">{footer}</p>

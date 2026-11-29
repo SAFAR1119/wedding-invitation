@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import InviteExperience from "@/components/invitation/InviteExperience";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isValidInvitationToken } from "@/lib/invitation-token";
 import { wedding } from "@/data/wedding";
 
 // This route needs request-time guest data.
@@ -26,7 +27,7 @@ export default async function InvitationPage({ params }: InvitationPageProps) {
   const { token } = await params;
 
   // Validate guest token.
-  if (!/^[A-Za-z0-9_-]{20,60}$/.test(token)) {
+  if (!isValidInvitationToken(token)) {
     notFound();
   }
 

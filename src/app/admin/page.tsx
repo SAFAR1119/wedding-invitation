@@ -7,7 +7,7 @@ import {
   CalendarDays,
   Plus,
   LogOut,
-  Sparkles,
+  Check,
   ShieldCheck,
   MapPin,
   Clock,
@@ -15,6 +15,7 @@ import {
 
 import { createClient } from "@/lib/supabase/server";
 import { wedding } from "@/data/wedding";
+import { getSiteUrl } from "@/lib/site-url";
 
 import {
   createInvitation,
@@ -65,10 +66,8 @@ export default async function AdminDashboard({
 
   const params = await searchParams;
 
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    "http://localhost:3000"
-  ).replace(/\/$/, "");
+  // Guest links follow the deployed domain automatically.
+  const siteUrl = await getSiteUrl();
 
   const adminEmail =
     typeof claimsData?.claims.email === "string"
@@ -111,10 +110,10 @@ export default async function AdminDashboard({
           </div>
         </header>
 
-        {/* WELCOME */}
+        {/* PAGE TITLE + STATISTICS */}
 
-        <section className="admin-welcome">
-          <div>
+        <section className="admin-overview">
+          <div className="admin-welcome">
             <p className="admin-section-eyebrow">
               YOUR WEDDING, BEAUTIFULLY ORGANIZED
             </p>
@@ -129,9 +128,39 @@ export default async function AdminDashboard({
             </p>
           </div>
 
-          <div className="admin-welcome-decoration">
-            <Sparkles size={38} />
-            <span>♥</span>
+          <div className="admin-stat-grid">
+            <div className="admin-stat-card">
+              <div className="admin-stat-icon">
+                <Users size={18} />
+              </div>
+
+              <div>
+                <span>Invitations</span>
+                <h3>{invitations.length}</h3>
+              </div>
+            </div>
+
+            <div className="admin-stat-card">
+              <div className="admin-stat-icon">
+                <CalendarDays size={18} />
+              </div>
+
+              <div>
+                <span>Events</span>
+                <h3>{String(wedding.events.length).padStart(2, "0")}</h3>
+              </div>
+            </div>
+
+            <div className="admin-stat-card">
+              <div className="admin-stat-icon">
+                <Heart size={18} />
+              </div>
+
+              <div>
+                <span>Couple</span>
+                <h3 className="admin-stat-text">Mahbuba &amp; Shah Jahan</h3>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -164,187 +193,148 @@ export default async function AdminDashboard({
           </div>
         )}
 
-        {/* STATISTICS */}
+        {/* WORKSPACE: CREATE FORM (LEFT) + GUEST LIST (RIGHT) */}
 
-        <section className="admin-stat-grid">
-          <div className="admin-stat-card">
-            <div className="admin-stat-icon">
-              <Users size={21} />
+        <div className="admin-workspace">
+          <aside className="admin-create-card">
+            <div className="admin-card-heading">
+              <div className="admin-card-heading-icon">
+                <Plus size={18} />
+              </div>
+
+              <div>
+                <h2>New Invitation</h2>
+                <p>
+                  Add a guest and choose their events.
+                </p>
+              </div>
             </div>
 
-            <div>
-              <span>Total Invitations</span>
-              <h3>{invitations.length}</h3>
-            </div>
-          </div>
+            <form
+              action={createInvitation}
+              className="admin-create-form"
+            >
+              <div className="admin-form-field">
+                <label htmlFor="guest_name">
+                  Guest / Invitation Card Name
+                </label>
 
-          <div className="admin-stat-card">
-            <div className="admin-stat-icon">
-              <CalendarDays size={21} />
-            </div>
+                <input
+                  id="guest_name"
+                  name="guest_name"
+                  type="text"
+                  placeholder="e.g. Ariyan and his family"
+                  maxLength={120}
+                  required
+                />
 
-            <div>
-              <span>Wedding Events</span>
-              <h3>04</h3>
-            </div>
-          </div>
+                <small>
+                  This name will appear on the invitation envelope.
+                </small>
+              </div>
 
-          <div className="admin-stat-card">
-            <div className="admin-stat-icon">
-              <Heart size={21} />
-            </div>
+              <div className="admin-form-field">
+                <label htmlFor="salutation">
+                  Greeting
+                </label>
 
-            <div>
-              <span>Couple</span>
-              <h3>Mahbuba & Shah Jahan</h3>
-            </div>
-          </div>
-        </section>
+                <input
+                  id="salutation"
+                  name="salutation"
+                  type="text"
+                  defaultValue="প্রিয়"
+                  maxLength={40}
+                  placeholder="প্রিয়"
+                />
 
-        {/* CREATE INVITATION */}
+                <small>
+                  Bengali or English greeting.
+                </small>
+              </div>
 
-        <section className="admin-create-card">
-          <div className="admin-card-heading">
-            <div className="admin-card-heading-icon">
-              <Plus size={20} />
-            </div>
+              {/* EVENT SELECTION */}
 
-            <div>
-              <h2>Create New Invitation</h2>
-              <p>
-                Add a guest and choose their invitation events.
-              </p>
-            </div>
-          </div>
+              <fieldset className="event-selection">
+                <legend className="event-selection-heading">
+                  <span>Events</span>
+                  <span className="event-selection-count">
+                    {wedding.events.length} available
+                  </span>
+                </legend>
 
-          <form
-            action={createInvitation}
-            className="admin-create-form"
-          >
-            <div className="admin-form-field guest-name-field">
-              <label htmlFor="guest_name">
-                Guest / Invitation Card Name
-              </label>
+                <div className="event-selection-grid">
+                  {wedding.events.map((event) => (
+                    <label
+                      key={event.id}
+                      className="event-selection-option"
+                      htmlFor={`event-${event.id}`}
+                    >
+                      <input
+                        type="checkbox"
+                        id={`event-${event.id}`}
+                        name="event_ids"
+                        value={event.id}
+                        defaultChecked
+                      />
 
-              <input
-                id="guest_name"
-                name="guest_name"
-                type="text"
-                placeholder="e.g. Ariyan and his family"
-                maxLength={120}
-                required
-              />
+                      <span className="event-checkbox-design">
+                        <Check size={12} strokeWidth={3} />
+                      </span>
 
-              <small>
-                This name will appear on the invitation envelope.
-              </small>
-            </div>
+                      <span className="event-selection-info">
+                        <span className="event-selection-title">
+                          <strong>{event.title}</strong>
+                          <small>{event.bengaliTitle}</small>
+                        </span>
 
-            <div className="admin-form-field salutation-field">
-              <label htmlFor="salutation">
-                Greeting
-              </label>
-
-              <input
-                id="salutation"
-                name="salutation"
-                type="text"
-                defaultValue="প্রিয়"
-                maxLength={40}
-                placeholder="প্রিয়"
-              />
-
-              <small>
-                Bengali or English greeting.
-              </small>
-            </div>
-
-            {/* EVENT SELECTION */}
-
-            <fieldset className="event-selection">
-              <div className="event-selection-heading">
-                <div>
-                  <h3>Choose Wedding Events</h3>
-                  <p>
-                    Select all events this guest is invited to.
-                  </p>
+                        <span className="event-selection-meta">
+                          <span>
+                            <CalendarDays size={11} />
+                            {event.date}
+                          </span>
+                          <span>
+                            <Clock size={11} />
+                            {event.time}
+                          </span>
+                          <span>
+                            <MapPin size={11} />
+                            {event.venue}
+                          </span>
+                        </span>
+                      </span>
+                    </label>
+                  ))}
                 </div>
 
-                <span className="event-selection-count">
-                  {wedding.events.length} Events
-                </span>
-              </div>
+                <p className="event-selection-help">
+                  All events are selected by default. Uncheck
+                  any that should not appear on this invitation.
+                </p>
+              </fieldset>
 
-              <div className="event-selection-grid">
-                {wedding.events.map((event) => (
-                  <label
-                    key={event.id}
-                    className="event-selection-option"
-                    htmlFor={`event-${event.id}`}
-                  >
-                    <input
-                      type="checkbox"
-                      id={`event-${event.id}`}
-                      name="event_ids"
-                      value={event.id}
-                      defaultChecked
-                    />
+              <button
+                type="submit"
+                className="admin-primary-button create-invitation-button"
+              >
+                <Plus size={18} />
+                Create Invitation
+              </button>
+            </form>
 
-                    <span className="event-checkbox-design" />
+            <div className="admin-create-note">
+              <ShieldCheck size={15} />
+              Each guest receives a unique link showing
+              only their selected events.
+            </div>
+          </aside>
 
-                    <span className="event-selection-info">
-                      <strong>{event.title}</strong>
+          {/* INVITATION LIST */}
 
-                      <small>{event.bengaliTitle}</small>
-
-                      <span className="event-selection-meta">
-                        <CalendarDays size={12} />
-                        {event.date}
-                      </span>
-
-                      <span className="event-selection-meta">
-                        <Clock size={12} />
-                        {event.time}
-                      </span>
-
-                      <span className="event-selection-meta">
-                        <MapPin size={12} />
-                        {event.venue}
-                      </span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-
-              <p className="event-selection-help">
-                All four events are selected by default.
-                Uncheck any event that should not appear
-                on this guest's invitation.
-              </p>
-            </fieldset>
-
-            <button
-              type="submit"
-              className="admin-primary-button create-invitation-button"
-            >
-              <Plus size={18} />
-              Create Invitation
-            </button>
-          </form>
-
-          <div className="admin-create-note">
-            <ShieldCheck size={15} />
-            Each guest receives a unique link showing
-            only their selected events.
-          </div>
-        </section>
-
-        {/* INVITATION LIST */}
-
-        <InvitationList
-          invitations={invitations}
-          baseUrl={siteUrl}
-        />
+          <InvitationList
+            invitations={invitations}
+            baseUrl={siteUrl}
+          />
+        </div>
 
         {/* FOOTER */}
 

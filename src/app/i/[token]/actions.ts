@@ -1,8 +1,7 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-
-const TOKEN_RE = /^[A-Za-z0-9_-]{20,60}$/;
+import { isValidInvitationToken } from "@/lib/invitation-token";
 
 /** Saves a guest's RSVP for one event. Returns true on success. */
 export async function saveRsvp(
@@ -10,7 +9,7 @@ export async function saveRsvp(
   eventId: string,
   attending: boolean
 ): Promise<boolean> {
-  if (!TOKEN_RE.test(token) || typeof attending !== "boolean") return false;
+  if (!isValidInvitationToken(token) || typeof attending !== "boolean") return false;
 
   const supabase = createAdminClient();
 

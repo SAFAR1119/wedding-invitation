@@ -1,15 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Languages, Volume2, VolumeX } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Languages, Volume2, VolumeX } from "lucide-react";
 import { wedding, type Lang, type WeddingEvent } from "@/data/wedding";
-import { bongabdo, dateParts, formatDate, formatTime } from "@/lib/bangla";
+import { formatDate } from "@/lib/bangla";
 import { makeT, type T } from "./i18n";
-import PalaceGates from "./PalaceGates";
-import EventCard from "./EventCard";
+import Couple from "./Couple";
+import CalendarFlip from "./CalendarFlip";
+import SweetPicker from "./SweetPicker";
+import Rickshaw from "./Rickshaw";
+import RsvpLeaves from "./RsvpLeaves";
 import Closing from "./Closing";
-import BengalScene from "./BengalScene";
-import { Alpana, ArchTop, Cypress, Divider, Lantern, Palace, SharedDefs, jaaliPattern } from "./decor";
+import { flowerRain } from "./flowers";
+import { Divider, Kolka, Toran } from "./ornaments";
 
 interface InviteExperienceProps {
   token: string;
@@ -19,45 +22,25 @@ interface InviteExperienceProps {
   rsvps: Record<string, boolean>;
 }
 
-const SPARK_COLORS = ["#f1d79a", "#d4af6a", "#fff6dc", "#e7a3a6", "#b8475a"];
-
-/** Burst of gold sparkles & rose petals from the top of the screen. */
-function burst(layer: HTMLElement | null) {
-  if (!layer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  for (let i = 0; i < 44; i++) {
-    const p = document.createElement("i");
-    p.style.left = `${Math.random() * 100}%`;
-    p.style.background = SPARK_COLORS[i % SPARK_COLORS.length];
-    p.style.animationDuration = `${1.8 + Math.random() * 1.6}s`;
-    p.style.animationDelay = `${Math.random() * 0.3}s`;
-    p.style.setProperty("--drift", `${(Math.random() - 0.5) * 180}px`);
-    p.style.setProperty("--spin", `${Math.random() * 720 - 360}deg`);
-    layer.appendChild(p);
-    window.setTimeout(() => p.remove(), 3800);
-  }
-}
-
 export default function InviteExperience({ token, guestName, salutation, events, rsvps }: InviteExperienceProps) {
   const [lang, setLang] = useState<Lang>("bn");
   const [opened, setOpened] = useState(false);
-  const [lit, setLit] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const [musicAvailable, setMusicAvailable] = useState(true);
-  const [scrolled, setScrolled] = useState(false);
+  const [layer, setLayer] = useState<HTMLDivElement | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const rootRef = useRef<HTMLElement>(null);
-  const sparkRef = useRef<HTMLDivElement>(null);
+  const restRef = useRef<HTMLDivElement>(null);
 
   const t: T = useMemo(() => makeT(lang), [lang]);
-  const { couple, photos, host } = wedding;
+  const { couple, host } = wedding;
 
   const names = { bride: couple.short.bride[lang], groom: couple.short.groom[lang] };
+  const amp = lang === "bn" ? "ও" : "&";
   const guestLine = `${salutation ? `${salutation} ` : ""}${guestName}`;
 
-  // Countdown/date reveal use the main wedding if invited, otherwise the first event.
+  // Countdown and hero date use the main wedding if invited, otherwise the first event.
   const mainEvent = events.find((e) => e.id === "wedding") ?? events.find((e) => e.section === "biye") ?? events[0];
   const lastEvent = events[events.length - 1];
-  const main = dateParts(mainEvent.startAt, lang);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -81,7 +64,7 @@ export default function InviteExperience({ token, guestName, salutation, events,
   // Reveal `.rise` elements as they scroll into view.
   useEffect(() => {
     if (!opened) return;
-    const els = rootRef.current?.querySelectorAll(".rise:not(.in)") ?? [];
+    const els = restRef.current?.querySelectorAll(".rise:not(.in)") ?? [];
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
@@ -95,12 +78,6 @@ export default function InviteExperience({ token, guestName, salutation, events,
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [opened, lang]);
-
-  useEffect(() => {
-    const onScroll = () => window.scrollY > 80 && setScrolled(true);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   const startMusic = useCallback(() => {
     const audio = audioRef.current;
@@ -123,17 +100,17 @@ export default function InviteExperience({ token, guestName, salutation, events,
     }
   }
 
-  function lightLantern() {
-    if (lit) return;
-    setLit(true);
-    burst(sparkRef.current);
+  function open() {
+    startMusic();
+    flowerRain(layer);
+    setOpened(true);
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(() => restRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto" }), smooth ? 900 : 0);
   }
-
-  const onYes = useCallback(() => burst(sparkRef.current), []);
 
   const person = (who: "bride" | "groom") => (
     <div className="person" key={who}>
-      <h3 className="person-name script">{who === "bride" ? couple.brideFull[lang] : couple.groomFull[lang]}</h3>
+      <h3 className="person-name">{who === "bride" ? couple.brideFull[lang] : couple.groomFull[lang]}</h3>
       <p className="parents">{who === "bride" ? couple.brideParentsLine[lang] : couple.groomParentsLine[lang]}</p>
       {couple[`${who}Address`][lang] && <p className="addr">{couple[`${who}Address`][lang]}</p>}
     </div>
@@ -141,184 +118,130 @@ export default function InviteExperience({ token, guestName, salutation, events,
   const [first, second] = host.side === "bride" ? (["bride", "groom"] as const) : (["groom", "bride"] as const);
 
   return (
-    <div className={`invite-page lang-${lang}`} style={{ "--jaali": jaaliPattern } as CSSProperties}>
-      <SharedDefs />
+    <div className={`invite-page lang-${lang}`}>
       <audio ref={audioRef} src={wedding.music} loop preload="metadata" onError={() => setMusicAvailable(false)} />
 
-      <div className={`toolbar${opened ? " show" : ""}`}>
+      <div className="toolbar">
         <button type="button" onClick={() => setLang(lang === "bn" ? "en" : "bn")} aria-label="Change language">
           <Languages size={16} aria-hidden /> {lang === "bn" ? "EN" : "বাং"}
         </button>
-        {musicAvailable && (
+        {musicAvailable && opened && (
           <button type="button" onClick={toggleMusic} aria-label={musicOn ? t("musicOff") : t("musicOn")}>
             {musicOn ? <Volume2 size={17} aria-hidden /> : <VolumeX size={17} aria-hidden />}
           </button>
         )}
       </div>
 
-      <div className="petals" aria-hidden="true">
-        {Array.from({ length: 12 }, (_, i) => (
-          <i
-            key={i}
-            style={
-              {
-                left: `${(i * 37 + 5) % 100}%`,
-                animationDelay: `${-i * 1.9}s`,
-                animationDuration: `${11 + (i % 4) * 2}s`,
-                "--drift": `${i % 2 ? 70 : -70}px`,
-                "--s": `${0.7 + (i % 3) * 0.25}`,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </div>
+      <main className="wrap">
+        {/* ============================ OPENING ============================ */}
+        <section className={`hero${opened ? " opened" : ""}`}>
+          <Toran swing={opened} />
+          <Kolka className="hero-kolka k-l" />
+          <Kolka className="hero-kolka k-r" />
 
-      <main ref={rootRef} className={`invite${opened ? " opened" : ""}`}>
-        {/* ============================ HERO ============================ */}
-        <section className="hero">
-          <div className="stars" aria-hidden="true" />
-          <div className="moon" aria-hidden="true" />
+          <p className="eyebrow">{t("bismillah")}</p>
+          <p className="invited">
+            <span>{t("specially")}</span>
+            <strong className="script">{guestLine}</strong>
+          </p>
 
-          <div className="hero-text">
-            <p className="caps hero-kicker">{t("bismillah")}</p>
-            <p className="hero-grace">{t("grace")}</p>
-            <h1 className="hero-names script gold-text">
-              <span>{names.bride}</span>
-              <span className="amp">{lang === "bn" ? "ও" : "&"}</span>
-              <span>{names.groom}</span>
-            </h1>
-            <p className="hero-invite">{t("heroInvite")}</p>
-            <Divider />
-            <p className="hero-date caps">{formatDate(mainEvent.startAt, lang)}</p>
-          </div>
+          <Couple t={t} names={names} layer={layer} />
+          <p className="tap-hint">{t("tapCouple")}</p>
 
-          <div className="hero-scene" aria-hidden="true">
-            <Cypress className="cypress c1" />
-            <Cypress className="cypress c2" />
-            <Palace />
-            <Cypress className="cypress c3" />
-            <Cypress className="cypress c4" />
-            <div className="pool">
-              <div className="pool-reflect">
-                <Palace />
-              </div>
-              <i className="ripple" />
-              <i className="ripple r2" />
-            </div>
-          </div>
+          <h1 className="hero-names script">
+            {names.bride} <span className="amp">{amp}</span> {names.groom}
+          </h1>
+          <p className="hero-sub">
+            {t("biyeTitle")} · {formatDate(mainEvent.startAt, lang)}
+          </p>
+
+          {opened ? (
+            <p className="scroll-cue">
+              {t("scroll")} <ChevronDown size={16} aria-hidden />
+            </p>
+          ) : (
+            <button type="button" className="btn-primary" onClick={open}>
+              {t("openInvite")}
+            </button>
+          )}
         </section>
 
-        {/* ======================= INVITATION CARD ====================== */}
-        <section className="card-section">
-          <Alpana className="bg-alpana a1" />
-          <Alpana className="bg-alpana a2" />
-          <article className="marble-card rise">
-            <ArchTop />
-            <div className="mc-body">
-              <div className="portrait">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photos.couple} alt={`${names.bride} & ${names.groom}`} />
-              </div>
-              <p className="caps mc-kicker">{t("biyeTitle")}</p>
+        {opened && (
+          <div ref={restRef} className="rest">
+            {/* ======================= THE INVITATION ======================= */}
+            <section className="card kantha rise">
+              <p className="eyebrow">{t("inviteEyebrow")}</p>
+              <p className="grace">{t("grace")}</p>
               <Divider />
-              <BengalScene caption={t("palki")} />
-              <p className="mc-line">{host.line[lang]}</p>
+              <p className="host-line">{host.line[lang]}</p>
               {person(first)}
               <p className="joiner script">{t("with")}</p>
               {person(second)}
-              <div className="mc-from">
-                <p className="caps">{t("from")}</p>
-                <p className="nibedok">{host.from[lang]}</p>
+              <div className="from">
+                <p className="eyebrow">{t("from")}</p>
+                <p>{host.from[lang]}</p>
               </div>
-            </div>
-          </article>
-        </section>
+            </section>
 
-        {/* ======================= LANTERN REVEAL ======================= */}
-        <section className={`lantern-section${lit ? " lit" : ""}`}>
-          <div className="lantern-halo" aria-hidden="true" />
-          <h2 className="section-title script gold-text rise">{t("lanternTitle")}</h2>
-          <button type="button" className="lantern-btn" onClick={lightLantern} aria-label={t("lanternTap")} aria-pressed={lit}>
-            <Lantern lit={lit} />
-          </button>
-          {!lit && <p className="lantern-hint caps">{t("lanternTap")}</p>}
-          <div className="date-reveal" aria-hidden={!lit}>
-            <p className="caps">{t("saveDate")}</p>
-            <div className="date-row">
-              <span className="dr-side">{main.weekday}</span>
-              <span className="dr-day gold-text">{main.day}</span>
-              <span className="dr-side">
-                {main.month}
-                <br />
-                {main.year}
-              </span>
+            {/* ========================== CALENDAR ========================== */}
+            <section className="card rise">
+              <p className="eyebrow">{t("calEyebrow")}</p>
+              <h2>{t("calTitle")}</h2>
+              <CalendarFlip events={events} lang={lang} t={t} />
+            </section>
+
+            {/* ===================== SWEETS → FUNCTIONS ===================== */}
+            <section className="card rise">
+              <p className="eyebrow">{t("sweetEyebrow")}</p>
+              <h2>{t("sweetTitle")}</h2>
+              <p className="sub">{t("sweetSub")}</p>
+              <SweetPicker events={events} lang={lang} t={t} />
+            </section>
+
+            {/* ========================== RICKSHAW ========================== */}
+            <section className="card rise">
+              <p className="eyebrow">{t("rideEyebrow")}</p>
+              <h2>{t("rideTitle")}</h2>
+              <p className="sub">{t("rideSub")}</p>
+              <Rickshaw events={events} lang={lang} t={t} />
+            </section>
+
+            {/* ============================ RSVP ============================ */}
+            <section className="card rise">
+              <p className="eyebrow">{t("rsvpEyebrow")}</p>
+              <h2>{t("rsvpTitle")}</h2>
+              <p className="sub">{t("rsvpSub")}</p>
+              <RsvpLeaves
+                events={events}
+                lang={lang}
+                t={t}
+                token={token}
+                rsvps={rsvps}
+                deadline={wedding.rsvpDeadline}
+                layer={layer}
+              />
+            </section>
+
+            <div className="rise">
+              <Closing
+                lang={lang}
+                t={t}
+                target={mainEvent.startAt}
+                lastEventDate={lastEvent.dateISO}
+                monogram={couple.monogram[lang]}
+                footer={`${t("biyeTitle")} · ${names.bride} ${amp} ${names.groom}`}
+                contacts={wedding.contacts}
+              />
             </div>
-            <p className="dr-time">
-              {formatTime(mainEvent.startAt, lang)} · {mainEvent.venueText[lang]}
+
+            <p className="invited-foot">
+              {t("specially")} <strong className="script">{guestLine}</strong>
             </p>
-            {lang === "bn" && <p className="dr-bangla">{bongabdo(mainEvent.startAt)}</p>}
           </div>
-        </section>
-
-        {/* ========================= PROGRAMME ========================== */}
-        <section className="programme">
-          <div className="programme-head rise">
-            <h2 className="section-title script gold-text">{t("schedule")}</h2>
-            <Divider />
-            <p className="section-sub">{t("scheduleSub")}</p>
-          </div>
-          <div className="cards">
-            {events.map((event, i) => (
-              <div className="rise" key={event.id}>
-                <EventCard
-                  event={event}
-                  index={i}
-                  lang={lang}
-                  t={t}
-                  token={token}
-                  rsvpDeadline={wedding.rsvpDeadline}
-                  initialRsvp={event.id in rsvps ? rsvps[event.id] : null}
-                  onYes={onYes}
-                />
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <Closing
-          lang={lang}
-          t={t}
-          target={mainEvent.startAt}
-          lastEventDate={lastEvent.dateISO}
-          monogram={couple.monogram[lang]}
-          footer={`${t("biyeTitle")} · ${names.bride} ${lang === "bn" ? "ও" : "&"} ${names.groom}`}
-          contacts={wedding.contacts}
-        />
-
-        <p className="invited-foot">
-          {t("specially")} <strong className="script">{guestLine}</strong>
-        </p>
+        )}
       </main>
 
-      <div className="spark-layer" ref={sparkRef} aria-hidden="true" />
-
-      {opened && (
-        <div className={`scroll-hint${scrolled ? " hide" : ""}`} aria-hidden="true">
-          <span>{t("scroll")}</span>
-          <i className="chev" />
-        </div>
-      )}
-
-      {!opened && (
-        <PalaceGates
-          salutation={salutation}
-          guestName={guestName}
-          monogram={couple.monogram[lang]}
-          t={t}
-          onOpenStart={startMusic}
-          onOpened={() => setOpened(true)}
-        />
-      )}
+      <div className="flower-layer" ref={setLayer} aria-hidden="true" />
     </div>
   );
 }

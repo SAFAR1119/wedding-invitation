@@ -1,10 +1,11 @@
 
 "use server";
 
-import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { generateInvitationToken } from "@/lib/invitation-token";
+import { wedding } from "@/data/wedding";
 
 async function getAuthenticatedAdmin() {
   const supabase = await createClient();
@@ -42,8 +43,23 @@ export async function createInvitation(formData: FormData) {
       ? salutation.trim().slice(0, 40)
       : "প্রিয়";
 
-  // 24 cryptographically random bytes = 192 bits of entropy.
-  const token = randomBytes(24).toString("base64url");
+  // Only accept real event ids, in schedule order, without duplicates.
+  const requestedEventIds = new Set(
+    formData
+      .getAll("event_ids")
+      .filter((value): value is string => typeof value === "string")
+  );
+
+  const eventIds = wedding.events
+    .map((event) => event.id)
+    .filter((id) => requestedEventIds.has(id));
+
+  if (eventIds.length === 0) {
+    redirect("/admin?error=events");
+  }
+
+  // Letters and digits only, so the link survives being shared in chat apps.
+  const token = generateInvitationToken();
 
   const { error } = await supabase
     .from("invitations")
@@ -51,6 +67,7 @@ export async function createInvitation(formData: FormData) {
       token,
       guest_name: guestName.trim(),
       salutation: safeSalutation,
+      event_ids: eventIds,
       created_by: userId,
     });
 

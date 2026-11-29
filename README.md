@@ -34,3 +34,22 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Deploying this project
+
+1. **Environment variables.** Add these in your host's settings
+   (Vercel: Project → Settings → Environment Variables). See `.env.example`.
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `SUPABASE_SECRET_KEY` (server only, never `NEXT_PUBLIC_`)
+   - `NEXT_PUBLIC_SITE_URL` (optional, e.g. `https://invite.example.com`).
+     If it's empty, guest links use the domain the admin page is opened on.
+
+   `NEXT_PUBLIC_*` values are built into the bundle, so redeploy after changing them.
+2. **Database.** Run the SQL in `supabase/migrations/` once in the Supabase SQL Editor.
+3. **Auth redirect.** In Supabase → Authentication → URL Configuration, set
+   the Site URL to your production domain.
+4. **Build check.** `npm run build` must pass locally before you deploy.
+
+Guest links look like `/i/<token>`. New tokens are 24 letters and digits;
+older tokens that contain `-` or `_` still work.
