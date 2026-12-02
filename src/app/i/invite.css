@@ -34,7 +34,7 @@ body:has(.invite-page) {
     radial-gradient(circle at 1px 1px, rgba(212, 168, 71, 0.2) 1px, transparent 0) 0 0 / 18px 18px,
     linear-gradient(180deg, var(--warm) 0%, var(--cream) 100%);
   color: var(--ink);
-  font-family: var(--font-sans), var(--font-sans-bn), system-ui, sans-serif;
+  font-family: var(--font-sans), var(--font-bn-digits), var(--font-sans-bn), system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -68,7 +68,7 @@ body:has(.invite-page) {
   line-height: 1.2;
 }
 .invite-page h2 {
-  font-family: var(--font-caps), var(--font-sans-bn), serif;
+  font-family: var(--font-caps), var(--font-bn-digits), var(--font-sans-bn), serif;
   font-size: clamp(1.25rem, 5vw, 1.5rem);
   font-weight: 700;
   line-height: 1.3;
@@ -767,7 +767,7 @@ body:has(.invite-page) {
 }
 .cal-day {
   color: var(--ink);
-  font-family: var(--font-caps), var(--font-sans-bn), serif;
+  font-family: var(--font-caps), var(--font-bn-digits), var(--font-sans-bn), serif;
   font-size: 3.4rem;
   font-weight: 700;
   line-height: 1.05;
@@ -1234,7 +1234,7 @@ body:has(.invite-page) {
 .countdown b {
   display: block;
   color: #fff;
-  font-family: var(--font-caps), var(--font-sans-bn), serif;
+  font-family: var(--font-caps), var(--font-bn-digits), var(--font-sans-bn), serif;
   font-size: clamp(1.4rem, 6vw, 1.8rem);
   line-height: 1.1;
 }
@@ -1409,6 +1409,121 @@ body:has(.invite-page) {
 .fl.leaf {
   border-radius: 0 100% 0 100%;
   background: linear-gradient(135deg, #66bb6a, #1b5e20);
+}
+
+/* calendar page: clear time + venue lines */
+.cal-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.cal-time .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.cal-venue {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* =====================================================================
+   PALKI (above the rickshaw)
+   ===================================================================== */
+.palki {
+  width: min(320px, 100%);
+  margin: 0 0 14px;
+  text-align: center;
+}
+.palki svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.pk-body {
+  animation: pkBob 0.7s ease-in-out infinite;
+}
+.pk-leg {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: pkStep 0.7s ease-in-out infinite alternate;
+}
+.pk-leg-b {
+  animation-direction: alternate-reverse;
+}
+.palki-cap {
+  margin-top: 4px;
+  color: var(--red);
+  font-family: var(--font-script), var(--font-script-bn), cursive;
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+.lang-bn .palki-cap {
+  font-size: 1.25rem;
+}
+@keyframes pkBob {
+  50% {
+    transform: translateY(2.5px);
+  }
+}
+@keyframes pkStep {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+/* =====================================================================
+   TRADITIONAL BACKGROUNDS
+   All cards: soft alpana. Event panels follow the event:
+   Mehendi = henna paisley · Holud = marigold · Biye = red alpana ·
+   Walima = formal gold lattice.
+   ===================================================================== */
+.invite-fonts {
+  --bg-alpana: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E %3Cg fill='none' stroke='%23c4301c' stroke-opacity='.10' stroke-width='1.2'%3E %3Ccircle cx='42' cy='42' r='4.5'/%3E %3Cpath d='M42 29q6 7 0 13q-6-6 0-13zM42 55q6-7 0-13q-6 6 0 13zM29 42q7 6 13 0q-6-6-13 0zM55 42q-7 6-13 0q6-6 13 0z'/%3E %3Cpath d='M33 33q2 6 9 9M51 33q-2 6-9 9M33 51q2-6 9-9M51 51q-2-6-9-9' stroke-opacity='.07'/%3E %3C/g%3E %3Cg fill='%23d4a847' fill-opacity='.28'%3E %3Ccircle cx='0' cy='0' r='2.4'/%3E%3Ccircle cx='84' cy='0' r='2.4'/%3E%3Ccircle cx='0' cy='84' r='2.4'/%3E%3Ccircle cx='84' cy='84' r='2.4'/%3E %3Ccircle cx='42' cy='12' r='1.3'/%3E%3Ccircle cx='42' cy='72' r='1.3'/%3E%3Ccircle cx='12' cy='42' r='1.3'/%3E%3Ccircle cx='72' cy='42' r='1.3'/%3E %3C/g%3E%3C/svg%3E");
+  --bg-mehendi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E %3Cg fill='none' stroke='%232e7d32' stroke-opacity='.17' stroke-width='1.3' stroke-linecap='round'%3E %3Cpath d='M14 40c-9-6-6-22 7-23c11-1 15 11 8 17c-4 3-3 9 3 10c-7 4-14 1-18-4z'/%3E %3Cpath d='M18 36c-3-5 0-12 6-12c5 0 7 6 3 9'/%3E %3Cpath d='M52 74c-9-6-6-22 7-23c11-1 15 11 8 17c-4 3-3 9 3 10c-7 4-14 1-18-4z' transform='rotate(180 60 62)'/%3E %3Cpath d='M36 8q8 6 16 0M36 8q8 -6 16 0' stroke-opacity='.12'/%3E %3Cpath d='M44 30q8 4 6 14q-2 8 6 12' stroke-opacity='.1' stroke-dasharray='1 4'/%3E %3C/g%3E %3Cg fill='%232e7d32' fill-opacity='.18'%3E %3Ccircle cx='23' cy='30' r='1.8'/%3E%3Ccircle cx='56' cy='58' r='1.8'/%3E%3Ccircle cx='66' cy='22' r='1.2'/%3E%3Ccircle cx='8' cy='64' r='1.2'/%3E %3C/g%3E%3C/svg%3E");
+  --bg-holud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E %3Cg fill='%23f2a01f' fill-opacity='.20'%3E%3Ccircle cx='26.0' cy='20.0' r='3.7'/%3E%3Ccircle cx='24.3' cy='24.3' r='3.7'/%3E%3Ccircle cx='20.0' cy='26.0' r='3.7'/%3E%3Ccircle cx='15.7' cy='24.3' r='3.7'/%3E%3Ccircle cx='14.0' cy='20.0' r='3.7'/%3E%3Ccircle cx='15.7' cy='15.7' r='3.7'/%3E%3Ccircle cx='20.0' cy='14.0' r='3.7'/%3E%3Ccircle cx='24.3' cy='15.7' r='3.7'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='4.2' fill='%23e8801a' fill-opacity='.24'/%3E%3Cg fill='%23f2a01f' fill-opacity='.20'%3E%3Ccircle cx='66.0' cy='60.0' r='3.7'/%3E%3Ccircle cx='64.3' cy='64.3' r='3.7'/%3E%3Ccircle cx='60.0' cy='66.0' r='3.7'/%3E%3Ccircle cx='55.7' cy='64.3' r='3.7'/%3E%3Ccircle cx='54.0' cy='60.0' r='3.7'/%3E%3Ccircle cx='55.7' cy='55.7' r='3.7'/%3E%3Ccircle cx='60.0' cy='54.0' r='3.7'/%3E%3Ccircle cx='64.3' cy='55.7' r='3.7'/%3E%3C/g%3E%3Ccircle cx='60' cy='60' r='4.2' fill='%23e8801a' fill-opacity='.24'/%3E %3Cg fill='%237cb342' fill-opacity='.18'%3E %3Cpath d='M30 28q8-2 10 6q-8 2-10-6z'/%3E%3Cpath d='M50 52q-8 2-10-6q8-2 10 6z'/%3E %3C/g%3E %3Cg fill='%23e8801a' fill-opacity='.22'%3E%3Ccircle cx='62' cy='16' r='1.6'/%3E%3Ccircle cx='16' cy='62' r='1.6'/%3E%3Ccircle cx='40' cy='40' r='1.2'/%3E%3C/g%3E %3C/svg%3E");
+  --bg-wedding: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E %3Cg fill='none' stroke='%23c4301c' stroke-opacity='.14' stroke-width='1.3'%3E %3Ccircle cx='46' cy='46' r='16'/%3E%3Ccircle cx='46' cy='46' r='6'/%3E %3Cpath d='M46 30q5-9 0-16q-5 7 0 16zM46 62q5 9 0 16q-5-7 0-16zM30 46q-9 5-16 0q7-5 16 0zM62 46q9 5 16 0q-7-5-16 0z'/%3E %3Cpath d='M35 35q-8-2-11-10q8 2 11 10zM57 35q8-2 11-10q-8 2-11 10zM35 57q-8 2-11 10q8-2 11-10zM57 57q8 2 11 10q-8-2-11-10z' stroke-opacity='.10'/%3E %3C/g%3E %3Cg fill='%23d4a847' fill-opacity='.32'%3E %3Ccircle cx='46' cy='35' r='1.3'/%3E%3Ccircle cx='46' cy='57' r='1.3'/%3E%3Ccircle cx='35' cy='46' r='1.3'/%3E%3Ccircle cx='57' cy='46' r='1.3'/%3E %3Ccircle cx='0' cy='0' r='2.4'/%3E%3Ccircle cx='92' cy='0' r='2.4'/%3E%3Ccircle cx='0' cy='92' r='2.4'/%3E%3Ccircle cx='92' cy='92' r='2.4'/%3E %3C/g%3E%3C/svg%3E");
+  --bg-walima: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E %3Cg fill='none' stroke='%23b08a2e' stroke-opacity='.20' stroke-width='1'%3E %3Crect x='22' y='22' width='20' height='20'/%3E %3Crect x='22' y='22' width='20' height='20' transform='rotate(45 32 32)'/%3E %3Cpath d='M0 32h14M50 32h14M32 0v14M32 50v14'/%3E %3C/g%3E %3Ccircle cx='32' cy='32' r='3' fill='%230f5a46' fill-opacity='.14'/%3E %3Cg fill='%23b08a2e' fill-opacity='.22'%3E%3Ccircle cx='0' cy='0' r='1.6'/%3E%3Ccircle cx='64' cy='0' r='1.6'/%3E%3Ccircle cx='0' cy='64' r='1.6'/%3E%3Ccircle cx='64' cy='64' r='1.6'/%3E%3C/g%3E %3C/svg%3E");
+}
+.card,
+.hero {
+  background: var(--bg-alpana) center / 84px 84px, var(--paper);
+}
+.tone-mehendi {
+  --tone-bg: var(--bg-mehendi) center / 76px 76px, #f3f9ee;
+}
+.tone-holud {
+  --tone-bg: var(--bg-holud) center / 80px 80px, #fff7dc;
+}
+.tone-wedding {
+  --tone-bg: var(--bg-wedding) center / 92px 92px, #fff1ec;
+}
+.tone-walima {
+  --tone-bg: var(--bg-walima) center / 64px 64px, #f8f6ee;
+}
+.cal-sheet[class*="tone-"],
+.fn-box[class*="tone-"],
+.rsvp-row[class*="tone-"] {
+  background: var(--tone-bg);
 }
 
 /* =====================================================================

@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { Lang, WeddingEvent } from "@/data/wedding";
 import type { T } from "./i18n";
+import Palki from "./Palki";
 
 /** A short "kring-kring" made with the Web Audio API (no sound file needed). */
 function ringBell() {
@@ -127,6 +128,7 @@ export default function Rickshaw({ events, lang, t }: RickshawProps) {
 
   return (
     <div className="ride">
+      <Palki t={t} />
       <button type="button" className={`rickshaw${ringing ? " ringing" : ""}`} onClick={ring} aria-label={t("rideTap")}>
         <span className={`kring${ringing ? " show" : ""}`} aria-hidden="true">
           {t("kring")}

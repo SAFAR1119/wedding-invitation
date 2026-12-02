@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Languages, Volume2, VolumeX } from "lucide-react";
 import { wedding, type Lang, type WeddingEvent } from "@/data/wedding";
 import { formatDate } from "@/lib/bangla";
@@ -13,6 +13,7 @@ import RsvpLeaves from "./RsvpLeaves";
 import Closing from "./Closing";
 import { flowerRain } from "./flowers";
 import { Divider, Kolka, Toran } from "./ornaments";
+import { useWeddingMusic } from "./useWeddingMusic";
 
 interface InviteExperienceProps {
   token: string;
@@ -25,10 +26,7 @@ interface InviteExperienceProps {
 export default function InviteExperience({ token, guestName, salutation, events, rsvps }: InviteExperienceProps) {
   const [lang, setLang] = useState<Lang>("bn");
   const [opened, setOpened] = useState(false);
-  const [musicOn, setMusicOn] = useState(false);
-  const [musicAvailable, setMusicAvailable] = useState(true);
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
   const restRef = useRef<HTMLDivElement>(null);
 
   const t: T = useMemo(() => makeT(lang), [lang]);
@@ -46,20 +44,12 @@ export default function InviteExperience({ token, guestName, salutation, events,
     document.documentElement.lang = lang;
   }, [lang]);
 
-  // Hide the music button if /audio/wedding.mp3 hasn't been added yet.
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const check = () => {
-      if (audio.error || audio.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) setMusicAvailable(false);
-    };
-    const timer = window.setTimeout(check, 1500);
-    audio.addEventListener("error", check);
-    return () => {
-      window.clearTimeout(timer);
-      audio.removeEventListener("error", check);
-    };
-  }, []);
+  // Holud song first, crossfading into the Biye song on scroll (built-in tune if no files).
+  const { holudRef, biyeRef, on: musicOn, start: startMusic, toggle: toggleMusic } = useWeddingMusic({
+    holudSrc: wedding.music.holud,
+    biyeSrc: wedding.music.biye,
+    includeHolud: events.some((e) => e.id === "holud"),
+  });
 
   // Reveal `.rise` elements as they scroll into view.
   useEffect(() => {
@@ -78,27 +68,6 @@ export default function InviteExperience({ token, guestName, salutation, events,
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [opened, lang]);
-
-  const startMusic = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio || !musicAvailable) return;
-    audio.volume = 0.55;
-    audio
-      .play()
-      .then(() => setMusicOn(true))
-      .catch(() => setMusicOn(false));
-  }, [musicAvailable]);
-
-  function toggleMusic() {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (musicOn) {
-      audio.pause();
-      setMusicOn(false);
-    } else {
-      startMusic();
-    }
-  }
 
   function open() {
     startMusic();
@@ -119,13 +88,14 @@ export default function InviteExperience({ token, guestName, salutation, events,
 
   return (
     <div className={`invite-page lang-${lang}`}>
-      <audio ref={audioRef} src={wedding.music} loop preload="metadata" onError={() => setMusicAvailable(false)} />
+      <audio ref={holudRef} src={wedding.music.holud} loop preload="none" playsInline />
+      <audio ref={biyeRef} src={wedding.music.biye} loop preload="none" playsInline />
 
       <div className="toolbar">
         <button type="button" onClick={() => setLang(lang === "bn" ? "en" : "bn")} aria-label="Change language">
           <Languages size={16} aria-hidden /> {lang === "bn" ? "EN" : "বাং"}
         </button>
-        {musicAvailable && opened && (
+        {opened && (
           <button type="button" onClick={toggleMusic} aria-label={musicOn ? t("musicOff") : t("musicOn")}>
             {musicOn ? <Volume2 size={17} aria-hidden /> : <VolumeX size={17} aria-hidden />}
           </button>

@@ -54,6 +54,9 @@ const strings = {
   },
   date: { bn: "তারিখ", en: "Date" },
   time: { bn: "সময়", en: "Time" },
+  until: { bn: "পর্যন্ত", en: "Until" },
+  fromTime: { bn: "থেকে", en: "From" },
+  startsAt: { bn: "শুরু", en: "Starts" },
   venue: { bn: "স্থান", en: "Venue" },
   landmark: { bn: "চেনার উপায়", en: "Landmark" },
   parking: { bn: "পার্কিং", en: "Parking" },
@@ -69,6 +72,8 @@ const strings = {
   rideSub: { bn: "প্রতিবার বেল বাজালে পাবেন একটি পথের টিপস", en: "Every ring brings a travel tip" },
   rideTap: { bn: "রিকশায় ট্যাপ করুন", en: "Tap the rickshaw" },
   kring: { bn: "ক্রিং ক্রিং!", en: "Kring kring!" },
+  palki: { bn: "পালকি চলে, হুন হুনা!", en: "Here comes the palki!" },
+  palkiLabel: { bn: "বেহারারা পালকি বয়ে নিয়ে যাচ্ছে", en: "Bearers carrying a bridal palki" },
   tipFirst: {
     bn: "বেল বাজান — যাতায়াতের তথ্য এখানে দেখা যাবে।",
     en: "Ring the bell — travel tips will show up here.",

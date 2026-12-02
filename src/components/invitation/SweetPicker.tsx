@@ -111,6 +111,14 @@ export default function SweetPicker({ events, lang, t }: SweetPickerProps) {
     `&location=${encodeURIComponent(`${event.venueText.en}, ${event.addressText.en}`)}` +
     `&details=${encodeURIComponent(pageUrl)}`;
 
+  const startTime = formatTime(event.startAt, lang);
+  const endTime = formatTime(event.endAt, lang);
+  // "রাত ৮:০০ থেকে" / "রাত ১১:০০ পর্যন্ত" — both ends spelled out, same size.
+  const timeText =
+    lang === "bn"
+      ? `${startTime} ${t("fromTime")} ${endTime} ${t("until")}`
+      : `${startTime} – ${endTime}`;
+
   const rows: { icon: Icon; label: string; value: string; small?: string }[] = [
     {
       icon: CalendarDays,
@@ -118,7 +126,7 @@ export default function SweetPicker({ events, lang, t }: SweetPickerProps) {
       value: formatDate(event.startAt, lang),
       small: lang === "bn" ? bongabdo(event.startAt) : undefined,
     },
-    { icon: Clock, label: t("time"), value: `${formatTime(event.startAt, lang)} – ${formatTime(event.endAt, lang)}` },
+    { icon: Clock, label: t("time"), value: timeText },
     { icon: MapPin, label: t("venue"), value: event.venueText[lang], small: event.addressText[lang] },
   ];
   if (event.landmark[lang]) rows.push({ icon: Landmark, label: t("landmark"), value: event.landmark[lang] });

@@ -108,8 +108,15 @@ export const wedding = {
     },
   },
 
-  /** Background music: put an mp3 at /public/audio/wedding.mp3 */
-  music: "/audio/wedding.mp3",
+  /**
+   * Background songs. Add your own mp3 files at these paths in /public:
+   * the Holud song plays first and crossfades into the Biye song as the
+   * guest scrolls. Missing files fall back to the built-in calm tune.
+   */
+  music: {
+    holud: "/music/holud.mp3",
+    biye: "/music/biye.mp3",
+  },
 
   invitation: {
     title: "Wedding Invitation",

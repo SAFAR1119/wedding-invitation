@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { wedding } from "@/data/wedding";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -54,13 +55,27 @@ export default async function AdminDashboard({
     redirect("/admin/login");
   }
 
-  const { data, error } = await supabase
+  // getClaims() above has verified who this is (refreshing the session if
+  // needed). A Server Component can't save a refreshed token to the cookie,
+  // so querying with the cookie session can still send the old, expired JWT
+  // ("PGRST303 JWT expired"). Query on the server instead, limited to the
+  // verified user's own invitations.
+  const { data, error } = await createAdminClient()
     .from("invitations")
     .select(
       "id, token, guest_name, salutation, event_ids, created_at"
     )
     .eq("created_by", userId)
     .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(
+      "[ADMIN] Loading invitations failed:",
+      error.code,
+      error.message,
+      error.hint ?? ""
+    );
+  }
 
   const invitations = (data ?? []) as InvitationItem[];
 
@@ -188,8 +203,15 @@ export default async function AdminDashboard({
 
         {error && (
           <div className="admin-error">
-            Unable to load invitations.
-            Please check your Supabase connection and permissions.
+            <span>
+              Unable to load invitations.
+              Please check your Supabase connection and permissions.
+              <br />
+              <small>
+                Reason: {error.message}
+                {error.code ? ` (code ${error.code})` : ""}
+              </small>
+            </span>
           </div>
         )}
 
