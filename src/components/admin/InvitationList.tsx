@@ -30,6 +30,42 @@ interface InvitationListProps {
   baseUrl: string;
 }
 
+/**
+ * Copy text on as many phones as possible. The Clipboard API is missing or
+ * blocked in many in-app browsers (WhatsApp, Messenger, Facebook) and older
+ * Android WebViews, so fall back to a hidden textarea + execCommand.
+ */
+async function copyText(text: string) {
+  if (navigator.clipboard?.writeText && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch {
+      // Fall through to the legacy method.
+    }
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  // Keep it off-screen; 16px stops iOS from zooming in on focus.
+  textarea.style.cssText =
+    "position:fixed;top:0;left:-9999px;opacity:0;font-size:16px;";
+  document.body.appendChild(textarea);
+
+  try {
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+
+    if (!document.execCommand("copy")) {
+      throw new Error("copy command was refused");
+    }
+  } finally {
+    document.body.removeChild(textarea);
+  }
+}
+
 export default function InvitationList({
   invitations,
   baseUrl,
@@ -54,7 +90,7 @@ export default function InvitationList({
     const url = `${baseUrl}/i/${token}`;
 
     try {
-      await navigator.clipboard.writeText(url);
+      await copyText(url);
 
       setCopiedToken(token);
       setCopyError("");
@@ -66,7 +102,7 @@ export default function InvitationList({
       }, 2000);
     } catch {
       setCopyError(
-        "Unable to copy. Please open the invitation and copy its address."
+        `Unable to copy on this browser. Long-press to copy: ${url}`
       );
     }
   }
